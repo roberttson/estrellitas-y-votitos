@@ -8,9 +8,6 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ════════════════════════════════════
-   PANEL DE CONTROL
-════════════════════════════════════ */
 body {
   background: #0a0a0f;
   color: #efeff1;
@@ -20,14 +17,13 @@ body {
   flex-direction: column;
   align-items: center;
   padding: 40px 20px;
-  gap: 28px;
+  gap: 24px;
 }
 
-.header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+body.obs {
+  background: transparent;
+  padding: 0;
+  justify-content: center;
 }
 
 .header-title {
@@ -65,7 +61,6 @@ body {
   width: 160px;
 }
 
-/* ── Nota principal ── */
 .score-card {
   display: flex;
   flex-direction: column;
@@ -74,81 +69,98 @@ body {
   background: #111118;
   border: 1px solid #2a2a3a;
   border-radius: 16px;
-  padding: 28px 48px;
+  padding: 28px 56px;
   position: relative;
   overflow: hidden;
+  width: 100%;
+  max-width: 440px;
 }
 
 .score-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 0%, rgba(145,71,255,0.12) 0%, transparent 70%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(145,71,255,0.1) 0%, transparent 70%);
   pointer-events: none;
 }
 
-.score-star {
-  font-size: 28px;
-  line-height: 1;
-  margin-bottom: 4px;
-}
+.score-star { font-size: 28px; line-height: 1; margin-bottom: 4px; }
+.score-number { font-size: 80px; font-weight: 700; color: #fff; line-height: 1; letter-spacing: -4px; }
+.score-total { font-size: 10px; color: #6f6f7a; letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; }
 
-.score-number {
-  font-size: 80px;
-  font-weight: 700;
-  color: #fff;
-  line-height: 1;
-  letter-spacing: -4px;
-}
-
-.score-total {
-  font-size: 10px;
-  color: #6f6f7a;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  margin-top: 4px;
-}
-
-/* ── Barras ── */
-.dist {
-  display: flex;
-  gap: 10px;
-  align-items: flex-end;
+/* ── Histograma ── */
+.hist-box {
+  width: 100%;
+  max-width: 440px;
   background: #111118;
   border: 1px solid #2a2a3a;
   border-radius: 12px;
-  padding: 16px 20px 12px;
+  padding: 16px 18px 12px;
 }
 
-.bar-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  width: 44px;
+.box-title {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #6f6f7a;
+  margin-bottom: 14px;
 }
 
-.bar-count { font-size: 10px; color: #6f6f7a; }
-
-.bar {
+.hist-area {
+  position: relative;
   width: 100%;
-  background: #1a1a28;
-  border-radius: 4px;
-  height: 64px;
+  height: 80px;
+}
+
+.hist-bars {
   display: flex;
   align-items: flex-end;
-  overflow: hidden;
-}
-
-.bar-fill {
+  gap: 3px;
+  height: 100%;
   width: 100%;
-  background: linear-gradient(to top, #7922ee, #b06aff);
-  border-radius: 4px 4px 0 0;
-  transition: height 0.35s ease;
-  min-height: 0;
 }
 
-.bar-label { font-size: 12px; color: #adadb8; font-weight: 700; }
+.hist-bar {
+  flex: 1;
+  background: #2a2a3a;
+  border-radius: 3px 3px 0 0;
+  transition: height 0.35s ease;
+  min-height: 2px;
+}
+
+.hist-bar.active { background: linear-gradient(to top, #7922ee, #a06aef); }
+
+.avg-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #9147ff;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.avg-label {
+  position: absolute;
+  top: -8px;
+  transform: translateX(-50%);
+  background: #9147ff;
+  color: #fff;
+  font-size: 9px;
+  font-family: 'Space Mono', monospace;
+  padding: 2px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.hist-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 0 2px;
+}
+
+.hist-axis span { font-size: 9px; color: #555566; }
 
 /* ── Listas ── */
 .box {
@@ -158,14 +170,6 @@ body {
   border: 1px solid #2a2a3a;
   border-radius: 12px;
   padding: 14px 16px;
-}
-
-.box-title {
-  font-size: 9px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #6f6f7a;
-  margin-bottom: 10px;
 }
 
 .voters-list { max-height: 150px; overflow-y: auto; }
@@ -184,19 +188,13 @@ body {
 .voter-score { color: #9147ff; font-weight: 700; font-size: 12px; }
 
 .log-list { max-height: 120px; overflow-y: auto; }
-
 .log-entry { font-size: 10px; color: #555566; padding: 2px 0; line-height: 1.5; }
 .log-entry.new { color: #9147ff; }
 .log-entry.err { color: #ff5555; }
 .log-entry.ok { color: #1db954; }
 
 /* ── Botones ── */
-.btns {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
+.btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
 button {
   font-family: 'Space Mono', monospace;
@@ -211,70 +209,25 @@ button {
   transition: all 0.15s;
 }
 
-#btnStart {
-  background: #9147ff;
-  color: #fff;
-  border-color: #9147ff;
-}
+#btnStart { background: #9147ff; color: #fff; border-color: #9147ff; }
 #btnStart:hover { background: #7922ee; border-color: #7922ee; }
 #btnStart.active { background: #1db954; border-color: #1db954; }
 
-#btnReset {
-  background: transparent;
-  color: #6f6f7a;
-  border-color: #2a2a3a;
-}
+#btnReset { background: transparent; color: #6f6f7a; border-color: #2a2a3a; }
 #btnReset:hover { color: #efeff1; border-color: #555566; }
 
-#btnCopyOBS {
-  background: transparent;
-  color: #6f6f7a;
-  border-color: #2a2a3a;
-}
+#btnCopyOBS { background: transparent; color: #6f6f7a; border-color: #2a2a3a; }
 #btnCopyOBS:hover { color: #9147ff; border-color: #9147ff; }
 #btnCopyOBS.copied { background: #1db954; color: #fff; border-color: #1db954; }
 
-/* ── Status ── */
-.status-line {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 10px;
-  color: #555566;
-  letter-spacing: 1px;
-}
-
-.status-dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: #333344;
-  flex-shrink: 0;
-}
+.status-line { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #555566; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: #333344; flex-shrink: 0; }
 .status-dot.on { background: #1db954; box-shadow: 0 0 8px #1db954; }
 
-.hint {
-  font-size: 10px;
-  color: #333344;
-  text-align: center;
-  line-height: 1.8;
-}
+.hint { font-size: 10px; color: #333344; text-align: center; line-height: 1.8; }
 
-/* ════════════════════════════════════
-   OVERLAY OBS
-════════════════════════════════════ */
-body.obs {
-  background: transparent;
-  padding: 0;
-  justify-content: center;
-  min-height: 100vh;
-}
-
-#obsOverlay {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
+/* ── Overlay OBS ── */
+#obsOverlay { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 
 .obs-card {
   display: flex;
@@ -286,17 +239,13 @@ body.obs {
   transition: opacity 0.5s ease, transform 0.5s ease;
 }
 
-.obs-card.show {
-  opacity: 1;
-  transform: scale(1) translateY(0);
-}
-
+.obs-card.show { opacity: 1; transform: scale(1) translateY(0); }
 .obs-row { display: flex; align-items: center; gap: 14px; }
 
 .obs-star {
   font-size: 54px;
   line-height: 1;
-  filter: drop-shadow(0 0 12px rgba(255, 210, 50, 0.5));
+  filter: drop-shadow(0 0 10px rgba(255,210,50,0.4));
 }
 
 .obs-score {
@@ -305,14 +254,12 @@ body.obs {
   color: #fff;
   line-height: 1;
   letter-spacing: -3px;
-  text-shadow:
-    0 0 30px rgba(145,71,255,0.7),
-    0 2px 8px rgba(0,0,0,0.9);
+  text-shadow: 0 0 30px rgba(145,71,255,0.6), 0 2px 8px rgba(0,0,0,0.9);
 }
 
 .obs-voters {
   font-size: 13px;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255,255,255,0.55);
   letter-spacing: 3px;
   text-transform: uppercase;
   text-shadow: 0 1px 6px rgba(0,0,0,0.9);
@@ -322,17 +269,12 @@ body.obs {
 <body>
 
 <script>
-  if (location.search.includes('overlay')) {
-    document.body.classList.add('obs');
-  }
+  if (location.search.includes('overlay')) document.body.classList.add('obs');
 </script>
 
-<!-- ════ PANEL DE CONTROL ════ -->
+<!-- ════ PANEL ════ -->
 <div id="panel">
-
-  <div class="header">
-    <div class="header-title">⭐ Control de votos · Twitch</div>
-  </div>
+  <div class="header-title">⭐ control de votos · twitch</div>
 
   <div class="channel-wrap">
     <span class="channel-prefix">twitch.tv /</span>
@@ -345,34 +287,44 @@ body.obs {
     <div class="score-total" id="voterCount">0 votos</div>
   </div>
 
-  <div class="dist" id="distBars"></div>
+  <div class="hist-box">
+    <div class="box-title">distribución</div>
+    <div class="hist-area" id="histArea">
+      <div class="hist-bars" id="histBars"></div>
+      <div class="avg-line" id="avgLine" style="display:none; left:50%">
+        <div class="avg-label" id="avgLabel"></div>
+      </div>
+    </div>
+    <div class="hist-axis">
+      <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+    </div>
+  </div>
 
   <div class="box">
-    <div class="box-title">Votantes</div>
+    <div class="box-title">votantes</div>
     <div class="voters-list" id="voterList"></div>
   </div>
 
   <div class="box">
-    <div class="box-title">Log de chat</div>
+    <div class="box-title">log de chat</div>
     <div class="log-list" id="chatLog"></div>
   </div>
 
   <div class="btns">
-    <button id="btnStart">▶ Iniciar</button>
-    <button id="btnReset">↺ Reiniciar</button>
-    <button id="btnCopyOBS">⧉ URL para OBS</button>
+    <button id="btnStart">▶ iniciar</button>
+    <button id="btnReset">↺ reiniciar</button>
+    <button id="btnCopyOBS">⧉ url para obs</button>
   </div>
 
   <div class="status-line">
     <span class="status-dot" id="statusDot"></span>
-    <span id="statusText">Detenido</span>
+    <span id="statusText">detenido</span>
   </div>
 
   <div class="hint">
-    Solo acepta 1 · 2 · 3 · 4 · 5 en el chat.<br>
-    Un usuario = un voto. El último reemplaza al anterior.
+    acepta del 1 al 5, con decimales (ej: 3.5 o 3,5)<br>
+    un usuario = un voto · el último reemplaza al anterior
   </div>
-
 </div>
 
 <!-- ════ OVERLAY OBS ════ -->
@@ -389,7 +341,18 @@ body.obs {
 <script>
 const IS_OVERLAY = location.search.includes('overlay');
 
-// ── Lógica IRC compartida ─────────────────────────────────
+// ── Parseo de votos con decimales ─────────────────────────
+function parseVote(text) {
+  const cleaned = text.trim().replace(',', '.');
+  const num = parseFloat(cleaned);
+  if (isNaN(num)) return null;
+  if (num < 1 || num > 5) return null;
+  // máximo 1 decimal
+  if (!/^\d(\.\d)?$/.test(cleaned) && !/^\d$/.test(cleaned)) return null;
+  return Math.round(num * 10) / 10;
+}
+
+// ── Estado compartido ─────────────────────────────────────
 let ws = null;
 let running = false;
 const votes = {};
@@ -397,11 +360,11 @@ const votes = {};
 function calcAvg() {
   const vals = Object.values(votes);
   if (!vals.length) return null;
-  return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+  return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
 }
 
-function connectIRC(channel, onVote) {
-  if (ws) ws.close();
+function connectIRC(channel, onVote, onOpen, onClose) {
+  if (ws) { try { ws.close(); } catch(e) {} }
   ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
 
   ws.onopen = () => {
@@ -409,33 +372,26 @@ function connectIRC(channel, onVote) {
     ws.send('PASS oauth:justinfan');
     ws.send('NICK justinfan' + Math.floor(Math.random() * 99999));
     ws.send('JOIN #' + channel);
+    if (onOpen) onOpen();
   };
 
   ws.onmessage = (e) => {
     for (const line of e.data.split('\r\n')) {
       if (!line) continue;
       if (line.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); continue; }
-
       const m = line.match(/:(\w+)!\w+@\w+\.tmi\.twitch\.tv PRIVMSG #\w+ :(.+)/);
       if (!m) continue;
-
       const user = m[1].toLowerCase();
-      const text = m[2].trim();
-      const num = parseInt(text, 10);
-
-      if ([1,2,3,4,5].includes(num) && text === String(num)) {
-        const prev = votes[user];
-        votes[user] = num;
-        onVote(user, num, prev);
-      }
+      const num = parseVote(m[2]);
+      if (num === null) continue;
+      const prev = votes[user];
+      votes[user] = num;
+      onVote(user, num, prev);
     }
   };
 
-  ws.onclose = () => {
-    if (running) setTimeout(() => connectIRC(channel, onVote), 3000);
-  };
-
   ws.onerror = () => {};
+  ws.onclose = () => { if (onClose) onClose(); };
 }
 
 // ══════════════════════════════════════
@@ -446,29 +402,31 @@ if (IS_OVERLAY) {
   document.getElementById('obsOverlay').style.display = 'flex';
 
   const card = document.getElementById('obsCard');
-  const scoreEl = document.getElementById('obsScore');
-  const votersEl = document.getElementById('obsVoters');
 
   function updateOverlay() {
     const avg = calcAvg();
     const total = Object.values(votes).length;
-    if (avg && total > 0) {
-      scoreEl.textContent = avg;
-      votersEl.textContent = total + ' voto' + (total !== 1 ? 's' : '');
+    if (avg !== null && total > 0) {
+      document.getElementById('obsScore').textContent = avg;
+      document.getElementById('obsVoters').textContent = total + ' voto' + (total !== 1 ? 's' : '');
       card.classList.add('show');
     } else {
       card.classList.remove('show');
     }
   }
 
-  // Leer canal desde URL: ?overlay&ch=lunanny
   const params = new URLSearchParams(location.search);
   const ch = params.get('ch') || 'lunanny';
-
   running = true;
-  connectIRC(ch, (user, num, prev) => {
-    updateOverlay();
-  });
+
+  function startOverlay() {
+    connectIRC(ch,
+      () => updateOverlay(),
+      null,
+      () => { if (running) setTimeout(startOverlay, 3000); }
+    );
+  }
+  startOverlay();
 }
 
 // ══════════════════════════════════════
@@ -476,16 +434,57 @@ if (IS_OVERLAY) {
 // ══════════════════════════════════════
 if (!IS_OVERLAY) {
 
-  function initBars() {
-    const wrap = document.getElementById('distBars');
-    wrap.innerHTML = '';
-    for (let i = 1; i <= 5; i++) {
-      wrap.innerHTML += `
-        <div class="bar-wrap">
-          <div class="bar-count" id="c${i}">0</div>
-          <div class="bar"><div class="bar-fill" id="b${i}" style="height:0%"></div></div>
-          <div class="bar-label">${i}</div>
-        </div>`;
+  // ── Histograma ────────────────────────────────────────
+  // Buckets: 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0
+  const BUCKETS = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
+
+  function initHist() {
+    const bars = document.getElementById('histBars');
+    bars.innerHTML = '';
+    BUCKETS.forEach((v, i) => {
+      const bar = document.createElement('div');
+      bar.className = 'hist-bar';
+      bar.id = 'hb' + i;
+      bar.style.height = '2px';
+      bars.appendChild(bar);
+    });
+  }
+
+  function updateHist(avg) {
+    const vals = Object.values(votes);
+    const counts = new Array(BUCKETS.length).fill(0);
+
+    vals.forEach(v => {
+      // Asignar al bucket más cercano
+      let closest = 0;
+      let minDiff = Infinity;
+      BUCKETS.forEach((b, i) => {
+        const diff = Math.abs(v - b);
+        if (diff < minDiff) { minDiff = diff; closest = i; }
+      });
+      counts[closest]++;
+    });
+
+    const maxCount = Math.max(...counts, 1);
+
+    counts.forEach((c, i) => {
+      const bar = document.getElementById('hb' + i);
+      const pct = Math.max((c / maxCount) * 100, c > 0 ? 4 : 2);
+      bar.style.height = pct + '%';
+      bar.className = 'hist-bar' + (c > 0 ? ' active' : '');
+    });
+
+    // Línea de promedio
+    const line = document.getElementById('avgLine');
+    const label = document.getElementById('avgLabel');
+    if (avg !== null && vals.length > 0) {
+      // Posición: escala 1-5 → 0-100%
+      const pct = ((avg - 1) / 4) * 100;
+      line.style.display = 'block';
+      line.style.left = pct + '%';
+      label.textContent = avg;
+    } else {
+      line.style.display = 'none';
     }
   }
 
@@ -497,18 +496,12 @@ if (!IS_OVERLAY) {
     document.getElementById('scoreDisplay').textContent = avg ?? '—';
     document.getElementById('voterCount').textContent = total + ' voto' + (total !== 1 ? 's' : '');
 
-    const counts = { 1:0, 2:0, 3:0, 4:0, 5:0 };
-    vals.forEach(v => counts[v]++);
-    const maxCount = Math.max(...Object.values(counts), 1);
-    for (let i = 1; i <= 5; i++) {
-      document.getElementById('c' + i).textContent = counts[i];
-      document.getElementById('b' + i).style.height = (counts[i] / maxCount * 100) + '%';
-    }
-
     document.getElementById('voterList').innerHTML = Object.entries(votes)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([u, s]) => `<div class="voter-row"><span>${u}</span><span class="voter-score">${s}</span></div>`)
       .join('');
+
+    updateHist(avg);
   }
 
   function addLog(msg, type) {
@@ -525,48 +518,41 @@ if (!IS_OVERLAY) {
     document.getElementById('statusText').textContent = text;
   }
 
-  document.getElementById('btnStart').addEventListener('click', () => {
-    if (!running) {
-      const channel = document.getElementById('channelInput').value.trim().toLowerCase();
-      if (!channel) return;
-      running = true;
-      document.getElementById('btnStart').textContent = '⏹ Detener';
-      document.getElementById('btnStart').classList.add('active');
-      setStatus(true, 'Conectando...');
+  function startPanel() {
+    const channel = document.getElementById('channelInput').value.trim().toLowerCase();
+    if (!channel) return;
+    setStatus(true, 'conectando...');
 
-      connectIRC(channel, (user, num, prev) => {
+    connectIRC(
+      channel,
+      (user, num, prev) => {
         addLog(user + ': ' + num + (prev !== undefined ? ' (antes ' + prev + ')' : ''), 'new');
         updatePanel();
-      });
+      },
+      () => {
+        setStatus(true, 'escuchando #' + channel);
+        addLog('conectado a #' + channel, 'ok');
+      },
+      () => {
+        setStatus(false, 'reconectando...');
+        if (running) setTimeout(startPanel, 3000);
+      }
+    );
+  }
 
-      ws.onopen = (() => {
-        const orig = ws.onopen;
-        return function() {
-          if (orig) orig.call(this, arguments);
-          setStatus(true, 'Escuchando #' + channel);
-          addLog('Conectado a #' + channel, 'ok');
-        };
-      })();
-
-      ws.onclose = (() => {
-        return function() {
-          setStatus(false, 'Reconectando...');
-          if (running) setTimeout(() => {
-            connectIRC(channel, (user, num, prev) => {
-              addLog(user + ': ' + num + (prev !== undefined ? ' (antes ' + prev + ')' : ''), 'new');
-              updatePanel();
-            });
-          }, 3000);
-        };
-      })();
-
+  document.getElementById('btnStart').addEventListener('click', () => {
+    if (!running) {
+      running = true;
+      document.getElementById('btnStart').textContent = '⏹ detener';
+      document.getElementById('btnStart').classList.add('active');
+      startPanel();
     } else {
       running = false;
       if (ws) ws.close();
-      document.getElementById('btnStart').textContent = '▶ Iniciar';
+      document.getElementById('btnStart').textContent = '▶ iniciar';
       document.getElementById('btnStart').classList.remove('active');
-      setStatus(false, 'Detenido');
-      addLog('Desconectado.', 'err');
+      setStatus(false, 'detenido');
+      addLog('desconectado.', 'err');
     }
   });
 
@@ -576,11 +562,8 @@ if (!IS_OVERLAY) {
     document.getElementById('voterCount').textContent = '0 votos';
     document.getElementById('voterList').innerHTML = '';
     document.getElementById('chatLog').innerHTML = '';
-    for (let i = 1; i <= 5; i++) {
-      document.getElementById('c' + i).textContent = '0';
-      document.getElementById('b' + i).style.height = '0%';
-    }
-    addLog('Votos reiniciados.');
+    updateHist(null);
+    addLog('votos reiniciados.');
   });
 
   document.getElementById('btnCopyOBS').addEventListener('click', () => {
@@ -588,16 +571,16 @@ if (!IS_OVERLAY) {
     const url = location.origin + location.pathname + '?overlay&ch=' + channel;
     navigator.clipboard.writeText(url).then(() => {
       const btn = document.getElementById('btnCopyOBS');
-      btn.textContent = '✓ Copiado!';
+      btn.textContent = '✓ copiado!';
       btn.classList.add('copied');
       setTimeout(() => {
-        btn.textContent = '⧉ URL para OBS';
+        btn.textContent = '⧉ url para obs';
         btn.classList.remove('copied');
       }, 2000);
     });
   });
 
-  initBars();
+  initHist();
   updatePanel();
 }
 </script>
