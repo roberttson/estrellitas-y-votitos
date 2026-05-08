@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Lunanny — Votos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ════════════════════════════════════
+   PANEL DE CONTROL
+════════════════════════════════════ */
+body {
+  background: #0a0a0f;
+  color: #efeff1;
+  font-family: 'Space Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  gap: 28px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-title {
+  font-size: 11px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: #9147ff;
+}
+
+.channel-wrap {
+  display: flex;
+  align-items: center;
+  background: #111118;
+  border: 1px solid #2a2a3a;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.channel-prefix {
+  padding: 8px 10px;
+  font-size: 11px;
+  color: #6f6f7a;
+  background: #0e0e18;
+  border-right: 1px solid #2a2a3a;
+}
+
+#channelInput {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  background: transparent;
+  border: none;
+  color: #efeff1;
+  padding: 8px 12px;
+  outline: none;
+  width: 160px;
+}
+
+/* ── Nota principal ── */
+.score-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: #111118;
+  border: 1px solid #2a2a3a;
+  border-radius: 16px;
+  padding: 28px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.score-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(145,71,255,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.score-star {
+  font-size: 28px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.score-number {
+  font-size: 80px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+  letter-spacing: -4px;
+}
+
+.score-total {
+  font-size: 10px;
+  color: #6f6f7a;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* ── Barras ── */
+.dist {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  background: #111118;
+  border: 1px solid #2a2a3a;
+  border-radius: 12px;
+  padding: 16px 20px 12px;
+}
+
+.bar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+}
+
+.bar-count { font-size: 10px; color: #6f6f7a; }
+
+.bar {
+  width: 100%;
+  background: #1a1a28;
+  border-radius: 4px;
+  height: 64px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  background: linear-gradient(to top, #7922ee, #b06aff);
+  border-radius: 4px 4px 0 0;
+  transition: height 0.35s ease;
+  min-height: 0;
+}
+
+.bar-label { font-size: 12px; color: #adadb8; font-weight: 700; }
+
+/* ── Listas ── */
+.box {
+  width: 100%;
+  max-width: 440px;
+  background: #111118;
+  border: 1px solid #2a2a3a;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.box-title {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #6f6f7a;
+  margin-bottom: 10px;
+}
+
+.voters-list { max-height: 150px; overflow-y: auto; }
+
+.voter-row {
+  font-size: 11px;
+  color: #cfcfdf;
+  padding: 4px 0;
+  border-bottom: 1px solid #1a1a28;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.voter-row:last-child { border-bottom: none; }
+.voter-score { color: #9147ff; font-weight: 700; font-size: 12px; }
+
+.log-list { max-height: 120px; overflow-y: auto; }
+
+.log-entry { font-size: 10px; color: #555566; padding: 2px 0; line-height: 1.5; }
+.log-entry.new { color: #9147ff; }
+.log-entry.err { color: #ff5555; }
+.log-entry.ok { color: #1db954; }
+
+/* ── Botones ── */
+.btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+button {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+#btnStart {
+  background: #9147ff;
+  color: #fff;
+  border-color: #9147ff;
+}
+#btnStart:hover { background: #7922ee; border-color: #7922ee; }
+#btnStart.active { background: #1db954; border-color: #1db954; }
+
+#btnReset {
+  background: transparent;
+  color: #6f6f7a;
+  border-color: #2a2a3a;
+}
+#btnReset:hover { color: #efeff1; border-color: #555566; }
+
+#btnCopyOBS {
+  background: transparent;
+  color: #6f6f7a;
+  border-color: #2a2a3a;
+}
+#btnCopyOBS:hover { color: #9147ff; border-color: #9147ff; }
+#btnCopyOBS.copied { background: #1db954; color: #fff; border-color: #1db954; }
+
+/* ── Status ── */
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  color: #555566;
+  letter-spacing: 1px;
+}
+
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #333344;
+  flex-shrink: 0;
+}
+.status-dot.on { background: #1db954; box-shadow: 0 0 8px #1db954; }
+
+.hint {
+  font-size: 10px;
+  color: #333344;
+  text-align: center;
+  line-height: 1.8;
+}
+
+/* ════════════════════════════════════
+   OVERLAY OBS
+════════════════════════════════════ */
+body.obs {
+  background: transparent;
+  padding: 0;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+#obsOverlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.obs-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transform: scale(0.88) translateY(6px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.obs-card.show {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.obs-row { display: flex; align-items: center; gap: 14px; }
+
+.obs-star {
+  font-size: 54px;
+  line-height: 1;
+  filter: drop-shadow(0 0 12px rgba(255, 210, 50, 0.5));
+}
+
+.obs-score {
+  font-size: 72px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+  letter-spacing: -3px;
+  text-shadow:
+    0 0 30px rgba(145,71,255,0.7),
+    0 2px 8px rgba(0,0,0,0.9);
+}
+
+.obs-voters {
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+}
+</style>
+</head>
+<body>
+
+<script>
+  if (location.search.includes('overlay')) {
+    document.body.classList.add('obs');
+  }
+</script>
+
+<!-- ════ PANEL DE CONTROL ════ -->
+<div id="panel">
+
+  <div class="header">
+    <div class="header-title">⭐ Control de votos · Twitch</div>
+  </div>
+
+  <div class="channel-wrap">
+    <span class="channel-prefix">twitch.tv /</span>
+    <input type="text" id="channelInput" value="lunanny" placeholder="canal">
+  </div>
+
+  <div class="score-card">
+    <div class="score-star">⭐</div>
+    <div class="score-number" id="scoreDisplay">—</div>
+    <div class="score-total" id="voterCount">0 votos</div>
+  </div>
+
+  <div class="dist" id="distBars"></div>
+
+  <div class="box">
+    <div class="box-title">Votantes</div>
+    <div class="voters-list" id="voterList"></div>
+  </div>
+
+  <div class="box">
+    <div class="box-title">Log de chat</div>
+    <div class="log-list" id="chatLog"></div>
+  </div>
+
+  <div class="btns">
+    <button id="btnStart">▶ Iniciar</button>
+    <button id="btnReset">↺ Reiniciar</button>
+    <button id="btnCopyOBS">⧉ URL para OBS</button>
+  </div>
+
+  <div class="status-line">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">Detenido</span>
+  </div>
+
+  <div class="hint">
+    Solo acepta 1 · 2 · 3 · 4 · 5 en el chat.<br>
+    Un usuario = un voto. El último reemplaza al anterior.
+  </div>
+
+</div>
+
+<!-- ════ OVERLAY OBS ════ -->
+<div id="obsOverlay" style="display:none;">
+  <div class="obs-card" id="obsCard">
+    <div class="obs-row">
+      <span class="obs-star">⭐</span>
+      <span class="obs-score" id="obsScore">—</span>
+    </div>
+    <div class="obs-voters" id="obsVoters"></div>
+  </div>
+</div>
+
+<script>
+const IS_OVERLAY = location.search.includes('overlay');
+
+// ── Lógica IRC compartida ─────────────────────────────────
+let ws = null;
+let running = false;
+const votes = {};
+
+function calcAvg() {
+  const vals = Object.values(votes);
+  if (!vals.length) return null;
+  return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+}
+
+function connectIRC(channel, onVote) {
+  if (ws) ws.close();
+  ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+
+  ws.onopen = () => {
+    ws.send('CAP REQ :twitch.tv/tags');
+    ws.send('PASS oauth:justinfan');
+    ws.send('NICK justinfan' + Math.floor(Math.random() * 99999));
+    ws.send('JOIN #' + channel);
+  };
+
+  ws.onmessage = (e) => {
+    for (const line of e.data.split('\r\n')) {
+      if (!line) continue;
+      if (line.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); continue; }
+
+      const m = line.match(/:(\w+)!\w+@\w+\.tmi\.twitch\.tv PRIVMSG #\w+ :(.+)/);
+      if (!m) continue;
+
+      const user = m[1].toLowerCase();
+      const text = m[2].trim();
+      const num = parseInt(text, 10);
+
+      if ([1,2,3,4,5].includes(num) && text === String(num)) {
+        const prev = votes[user];
+        votes[user] = num;
+        onVote(user, num, prev);
+      }
+    }
+  };
+
+  ws.onclose = () => {
+    if (running) setTimeout(() => connectIRC(channel, onVote), 3000);
+  };
+
+  ws.onerror = () => {};
+}
+
+// ══════════════════════════════════════
+// MODO OVERLAY
+// ══════════════════════════════════════
+if (IS_OVERLAY) {
+  document.getElementById('panel').style.display = 'none';
+  document.getElementById('obsOverlay').style.display = 'flex';
+
+  const card = document.getElementById('obsCard');
+  const scoreEl = document.getElementById('obsScore');
+  const votersEl = document.getElementById('obsVoters');
+
+  function updateOverlay() {
+    const avg = calcAvg();
+    const total = Object.values(votes).length;
+    if (avg && total > 0) {
+      scoreEl.textContent = avg;
+      votersEl.textContent = total + ' voto' + (total !== 1 ? 's' : '');
+      card.classList.add('show');
+    } else {
+      card.classList.remove('show');
+    }
+  }
+
+  // Leer canal desde URL: ?overlay&ch=lunanny
+  const params = new URLSearchParams(location.search);
+  const ch = params.get('ch') || 'lunanny';
+
+  running = true;
+  connectIRC(ch, (user, num, prev) => {
+    updateOverlay();
+  });
+}
+
+// ══════════════════════════════════════
+// MODO PANEL
+// ══════════════════════════════════════
+if (!IS_OVERLAY) {
+
+  function initBars() {
+    const wrap = document.getElementById('distBars');
+    wrap.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      wrap.innerHTML += `
+        <div class="bar-wrap">
+          <div class="bar-count" id="c${i}">0</div>
+          <div class="bar"><div class="bar-fill" id="b${i}" style="height:0%"></div></div>
+          <div class="bar-label">${i}</div>
+        </div>`;
+    }
+  }
+
+  function updatePanel() {
+    const vals = Object.values(votes);
+    const total = vals.length;
+    const avg = calcAvg();
+
+    document.getElementById('scoreDisplay').textContent = avg ?? '—';
+    document.getElementById('voterCount').textContent = total + ' voto' + (total !== 1 ? 's' : '');
+
+    const counts = { 1:0, 2:0, 3:0, 4:0, 5:0 };
+    vals.forEach(v => counts[v]++);
+    const maxCount = Math.max(...Object.values(counts), 1);
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById('c' + i).textContent = counts[i];
+      document.getElementById('b' + i).style.height = (counts[i] / maxCount * 100) + '%';
+    }
+
+    document.getElementById('voterList').innerHTML = Object.entries(votes)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([u, s]) => `<div class="voter-row"><span>${u}</span><span class="voter-score">${s}</span></div>`)
+      .join('');
+  }
+
+  function addLog(msg, type) {
+    const log = document.getElementById('chatLog');
+    const div = document.createElement('div');
+    div.className = 'log-entry' + (type ? ' ' + type : '');
+    div.textContent = msg;
+    log.prepend(div);
+    while (log.children.length > 80) log.removeChild(log.lastChild);
+  }
+
+  function setStatus(on, text) {
+    document.getElementById('statusDot').classList.toggle('on', on);
+    document.getElementById('statusText').textContent = text;
+  }
+
+  document.getElementById('btnStart').addEventListener('click', () => {
+    if (!running) {
+      const channel = document.getElementById('channelInput').value.trim().toLowerCase();
+      if (!channel) return;
+      running = true;
+      document.getElementById('btnStart').textContent = '⏹ Detener';
+      document.getElementById('btnStart').classList.add('active');
+      setStatus(true, 'Conectando...');
+
+      connectIRC(channel, (user, num, prev) => {
+        addLog(user + ': ' + num + (prev !== undefined ? ' (antes ' + prev + ')' : ''), 'new');
+        updatePanel();
+      });
+
+      ws.onopen = (() => {
+        const orig = ws.onopen;
+        return function() {
+          if (orig) orig.call(this, arguments);
+          setStatus(true, 'Escuchando #' + channel);
+          addLog('Conectado a #' + channel, 'ok');
+        };
+      })();
+
+      ws.onclose = (() => {
+        return function() {
+          setStatus(false, 'Reconectando...');
+          if (running) setTimeout(() => {
+            connectIRC(channel, (user, num, prev) => {
+              addLog(user + ': ' + num + (prev !== undefined ? ' (antes ' + prev + ')' : ''), 'new');
+              updatePanel();
+            });
+          }, 3000);
+        };
+      })();
+
+    } else {
+      running = false;
+      if (ws) ws.close();
+      document.getElementById('btnStart').textContent = '▶ Iniciar';
+      document.getElementById('btnStart').classList.remove('active');
+      setStatus(false, 'Detenido');
+      addLog('Desconectado.', 'err');
+    }
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    Object.keys(votes).forEach(k => delete votes[k]);
+    document.getElementById('scoreDisplay').textContent = '—';
+    document.getElementById('voterCount').textContent = '0 votos';
+    document.getElementById('voterList').innerHTML = '';
+    document.getElementById('chatLog').innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById('c' + i).textContent = '0';
+      document.getElementById('b' + i).style.height = '0%';
+    }
+    addLog('Votos reiniciados.');
+  });
+
+  document.getElementById('btnCopyOBS').addEventListener('click', () => {
+    const channel = document.getElementById('channelInput').value.trim().toLowerCase() || 'lunanny';
+    const url = location.origin + location.pathname + '?overlay&ch=' + channel;
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = document.getElementById('btnCopyOBS');
+      btn.textContent = '✓ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '⧉ URL para OBS';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  });
+
+  initBars();
+  updatePanel();
+}
+</script>
+</body>
+</html>
